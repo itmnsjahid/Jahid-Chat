@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#111827">
+  <title>Jahid Chat</title>
+
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: #0b1120;
+      color: #f8fafc;
+    }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    .hidden { display: none !important; }
+
+    .auth-wrap {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background:
+        radial-gradient(circle at top right, rgba(59,130,246,.22), transparent 35%),
+        radial-gradient(circle at bottom left, rgba(16,185,129,.16), transparent 35%),
+        #0b1120;
+    }
+
+    .card {
+      width: min(430px, 100%);
+      background: rgba(17,24,39,.94);
+      border: 1px solid #263244;
+      border-radius: 24px;
+      padding: 26px;
+      box-shadow: 0 20px 60px rgba(0,0,0,.35);
+    }
+
+    .logo {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 12px;
+      display: grid;
+      place-items: center;
+      border-radius: 20px;
+      background: linear-gradient(135deg, #2563eb, #06b6d4);
+      font-size: 30px;
+      font-weight: 800;
+    }
+
+    h1, h2, p { margin-top: 0; }
+    h1 { text-align: center; margin-bottom: 6px; }
+    .sub { text-align: center; color: #94a3b8; margin-bottom: 24px; }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 18px;
+      background: #0f172a;
+      padding: 5px;
+      border-radius: 13px;
+    }
+    .tabs button {
+      border: 0;
+      padding: 11px;
+      border-radius: 9px;
+      color: #94a3b8;
+      background: transparent;
+    }
+    .tabs button.active {
+      background: #1e293b;
+      color: white;
+    }
+
+    label {
+      display: block;
+      color: #cbd5e1;
+      font-size: 14px;
+      margin: 12px 0 7px;
+    }
+    input {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 12px;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: white;
+      outline: none;
+    }
+    input:focus { border-color: #3b82f6; }
+
+    .primary {
+      width: 100%;
+      margin-top: 18px;
+      border: 0;
+      border-radius: 12px;
+      padding: 13px;
+      color: white;
+      font-weight: 700;
+      background: linear-gradient(135deg, #2563eb, #0891b2);
+    }
+
+    .message {
+      min-height: 22px;
+      margin-top: 12px;
+      color: #fbbf24;
+      font-size: 14px;
+      text-align: center;
+    }
+
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-rows: auto 1fr;
+    }
+
+    .topbar {
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #111827;
+      border-bottom: 1px solid #263244;
+      position: sticky;
+      top: 0;
+      z-index: 5;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+    }
+    .brand-icon {
+      width: 38px; height: 38px;
+      display: grid; place-items: center;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #2563eb, #06b6d4);
+    }
+    .logout {
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 8px 12px;
+      border-radius: 10px;
+    }
+
+    .content {
+      width: min(1100px, 100%);
+      margin: auto;
+      padding: 18px;
+    }
+
+    .welcome {
+      background: linear-gradient(135deg, #172554, #0f172a);
+      border: 1px solid #263244;
+      border-radius: 18px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .welcome p { color: #94a3b8; margin-bottom: 0; }
+
+    .panel {
+      background: #111827;
+      border: 1px solid #263244;
+      border-radius: 18px;
+      padding: 18px;
+    }
+
+    .user-box {
+      padding: 15px;
+      border-radius: 14px;
+      background: #0f172a;
+      border: 1px solid #263244;
+      margin-top: 10px;
+    }
+    .status {
+      color: #34d399;
+      font-size: 13px;
+      margin-top: 4px;
+    }
+
+    @media (min-width: 700px) {
+      .content { padding: 28px; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- LOGIN / REGISTER -->
+  <section id="authScreen" class="auth-wrap">
+    <div class="card">
+      <div class="logo">J</div>
+      <h1>Jahid Chat</h1>
+      <p class="sub">Simple • Fast • Real-time</p>
+
+      <div class="tabs">
+        <button id="loginTab" class="active">Login</button>
+        <button id="registerTab">Register</button>
+      </div>
+
+      <form id="authForm">
+        <label for="email">Email</label>
+        <input id="email" type="email" autocomplete="email" placeholder="example@gmail.com" required>
+
+        <label for="password">Password</label>
+        <input id="password" type="password" autocomplete="current-password" placeholder="কমপক্ষে ৬ অক্ষর" required>
+
+        <div id="nameWrap" class="hidden">
+          <label for="displayName">তোর নাম</label>
+          <input id="displayName" type="text" autocomplete="name" placeholder="যেমন: Jahid Hasan">
+        </div>
+
+        <button id="submitBtn" class="primary" type="submit">Login</button>
+        <div id="authMessage" class="message"></div>
+      </form>
+    </div>
+  </section>
+
+  <!-- MAIN APP -->
+  <section id="appScreen" class="app hidden">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">J</div>
+        <span>Jahid Chat</span>
+      </div>
+      <button id="logoutBtn" class="logout">Logout</button>
+    </header>
+
+    <main class="content">
+      <div class="welcome">
+        <h2 id="welcomeTitle">স্বাগতম!</h2>
+        <p>তোর Jahid Chat account সফলভাবে লগইন হয়েছে।</p>
+      </div>
+
+      <div class="panel">
+        <h3>আমার প্রোফাইল</h3>
+        <div class="user-box">
+          <strong id="profileName">Loading...</strong>
+          <div id="profileEmail" class="status"></div>
+        </div>
+      </div>
+    </main>
+  </section>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.7.1/firebase-app.js";
+    import {
+      getAuth,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      updateProfile,
+      onAuthStateChanged,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/12.7.1/firebase-auth.js";
+
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/12.7.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAtHjJ7RTkpFb3QE1icxSzRuiAa7SNjhA3",
+      authDomain: "jahid-chat.firebaseapp.com",
+      projectId: "jahid-chat",
+      storageBucket: "jahid-chat.firebasestorage.app",
+      messagingSenderId: "200598243712",
+      appId: "1:200598243712:web:7bf717bbede573efef9965"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const authScreen = document.getElementById("authScreen");
+    const appScreen = document.getElementById("appScreen");
+
+    const loginTab = document.getElementById("loginTab");
+    const registerTab = document.getElementById("registerTab");
+    const nameWrap = document.getElementById("nameWrap");
+    const displayName = document.getElementById("displayName");
+    const submitBtn = document.getElementById("submitBtn");
+    const authForm = document.getElementById("authForm");
+    const authMessage = document.getElementById("authMessage");
+
+    let isRegisterMode = false;
+
+    function setMode(register) {
+      isRegisterMode = register;
+      loginTab.classList.toggle("active", !register);
+      registerTab.classList.toggle("active", register);
+      nameWrap.classList.toggle("hidden", !register);
+      displayName.required = register;
+      submitBtn.textContent = register ? "Create Account" : "Login";
+      authMessage.textContent = "";
+      authForm.reset();
+    }
+
+    loginTab.addEventListener("click", () => setMode(false));
+    registerTab.addEventListener("click", () => setMode(true));
+
+    function showMessage(text) {
+      authMessage.textContent = text;
+    }
+
+    function firebaseError(error) {
+      const map = {
+        "auth/email-already-in-use": "এই Email দিয়ে আগে থেকেই account আছে।",
+        "auth/invalid-email": "Email ঠিক নয়।",
+        "auth/weak-password": "Password কমপক্ষে ৬ অক্ষরের হতে হবে।",
+        "auth/invalid-credential": "Email বা Password ভুল।",
+        "auth/user-not-found": "এই Email-এর account পাওয়া যায়নি।",
+        "auth/wrong-password": "Password ভুল।"
+      };
+      return map[error.code] || error.message || "একটি সমস্যা হয়েছে।";
+    }
+
+    authForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      showMessage("");
+      submitBtn.disabled = true;
+
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+
+      try {
+        if (isRegisterMode) {
+          const name = displayName.value.trim();
+          const result = await createUserWithEmailAndPassword(auth, email, password);
+
+          await updateProfile(result.user, { displayName: name });
+
+          await setDoc(doc(db, "users", result.user.uid), {
+            uid: result.user.uid,
+            name: name,
+            email: email,
+            createdAt: serverTimestamp(),
+            online: true
+          });
+
+          showMessage("Account তৈরি হয়েছে!");
+        } else {
+          await signInWithEmailAndPassword(auth, email, password);
+        }
+      } catch (error) {
+        console.error(error);
+        showMessage(firebaseError(error));
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+      await signOut(auth);
+    });
+
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        authScreen.classList.add("hidden");
+        appScreen.classList.remove("hidden");
+
+        const name = user.displayName || "বন্ধু";
+        document.getElementById("welcomeTitle").textContent = `স্বাগতম, ${name}!`;
+        document.getElementById("profileName").textContent = name;
+        document.getElementById("profileEmail").textContent = user.email || "";
+      } else {
+        appScreen.classList.add("hidden");
+        authScreen.classList.remove("hidden");
+      }
+    });
+  </script>
+</body>
+</html>
